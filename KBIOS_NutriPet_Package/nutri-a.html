@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>KBIOS | Nutri Additives (Nutri A) 통합 원료·사료첨가제 포털 제안서</title>
+  <meta property="og:title" content="KBIOS Nutri Additives (Nutri A) 통합 포털 제안서" />
+  <meta property="og:description" content="반려동물·축산동물(흑염소·한우·양돈·어류)·조류/양계 소개서를 바로 보고 견적까지 한 번에!" />
+  <meta property="og:image" content="./assets/KBIOS_LOGO_2_2.png" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input, select, textarea { font-size: 16px !important; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    [x-cloak] { display: none !important; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 24px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body x-data="nutriAApp()" class="min-h-[100dvh] pb-28">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="h-14 flex items-center justify-between gap-2">
+        <a href="#top" @click.prevent="switchCat('all')" class="flex items-center gap-2.5 shrink-0">
+          <img src="./assets/KBIOS_LOGO_2_2.png" alt="KBIOS 공식 로고" class="h-7 sm:h-8 w-auto object-contain" />
+          <span class="hidden sm:inline-block h-4 w-px bg-slate-300"></span>
+          <span class="hidden sm:inline-block text-xs font-extrabold tracking-tight text-slate-800">Nutri Additives <span class="text-emerald-600">(Nutri A)</span></span>
+        </a>
+        <div class="flex items-center gap-2">
+          <button @click="openGalleryAll = true" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1" title="전체 소개서 한눈에 보기">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">전체 비교</span>
+          </button>
+          <button @click="openQuoteModal()" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> 견적서 발급
+          </button>
+        </div>
+      </div>
+
+      <!-- 카테고리 탭 내비게이션 -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-2.5 -mx-1 px-1">
+        <button @click="switchCat('all')" :class="activeCat === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          전체 포털
+        </button>
+        <button @click="switchCat('pet')" :class="activeCat === 'pet' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          반려동물용 (Pet)
+        </button>
+        <button @click="switchCat('livestock')" :class="activeCat === 'livestock' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          축산동물용 (흑염소·소·돼지·어류)
+        </button>
+        <button @click="switchCat('poultry')" :class="activeCat === 'poultry' ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          조류·닭·양계용 (Poultry &amp; Birds)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 pt-6 sm:pt-8 space-y-10">
+
+    <!-- 1. Hero Section -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl"></div>
+      <div class="relative z-10 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-emerald-300">
+          <i data-lucide="award" class="w-3.5 h-3.5"></i>
+          특허 제10-1776277호 · 16종 천연 한방 발효 조성물
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+          KBIOS <span class="text-emerald-400">Nutri Additives (Nutri A)</span><br/>
+          통합 원료·사료첨가제 포털 제안서
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+          파일을 일일이 내려받지 않아도 <strong>페이지 안에서 소개서 이미지를 바로 보고 비교·의사결정</strong>할 수 있도록 구성했습니다.
+          마음에 드는 원료는 클릭 한 번으로 확대해 확인하고 바로 <strong>공식 견적서</strong>에 담아보세요.
+        </p>
+
+        <!-- 공통 단가 KPI 카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Nutri A General (-G)</div>
+            <div class="text-lg sm:text-xl font-bold text-emerald-300 mt-0.5">30,000원<span class="text-xs font-normal text-slate-300">/kg</span></div>
+            <div class="text-[11px] text-slate-400">10배 희석 표준형 · 1kg/톤</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">Nutri A Power (-P)</div>
+            <div class="text-lg sm:text-xl font-bold text-white mt-0.5">100,000원<span class="text-xs font-normal text-slate-300">/kg</span></div>
+            <div class="text-[11px] text-slate-400">초고농축 원말 · 100g/톤</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">최소 발주 수량 (MOQ)</div>
+            <div class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5">100kg</div>
+            <div class="text-[11px] text-slate-400">전 축종 · 전 기능 동일</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+            <div class="text-xs text-slate-300">결제 조건</div>
+            <div class="text-lg sm:text-xl font-bold text-white mt-0.5">50% / 50%</div>
+            <div class="text-[11px] text-slate-400">선입금 50% · 출고 시 50%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 전체 포털 뷰: 3대 카테고리 허브 카드 + 한눈에 비교 + 통합 코드 체계 -->
+    <section x-show="activeCat === 'all'" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">1. Nutri A 3대 통합 카테고리</h2>
+          <p class="text-sm text-slate-500 mt-0.5">원하는 축종을 누르면 해당 원료 소개서와 데이터, 원가 계산기로 바로 이동합니다.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div @click="switchCat('pet')" class="cursor-pointer group bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-500 transition space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">반려동물용</span>
+            <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-600">상세 보기 →</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Nutri A Pet (5종)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">강아지·고양이 츄르·스틱·사료 토퍼용 5대 기능성(면역·관절·피부·눈·장) 소개서 미리보기, 5컷 카툰, 실시간 마진 시뮬레이터.</p>
+          <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-700">
+            NutriA-Pet-IM / JT / SK / EY / GT
+          </div>
+        </div>
+
+        <div @click="switchCat('livestock')" class="cursor-pointer group bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-500 transition space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800">축산동물용</span>
+            <span class="text-xs font-bold text-slate-400 group-hover:text-amber-600">상세 보기 →</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Nutri A Livestock</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">흑염소(에코피드 1·2차 검증·Q&amp;A), 한우·젖소, 양돈, 어류(양식장·수족관) 소개서 바로 보기, 실증 데이터, 톤당 원가 계산기.</p>
+          <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-amber-700">
+            NutriA-Goat / Cow / Pig / Aqua
+          </div>
+        </div>
+
+        <div @click="switchCat('poultry')" class="cursor-pointer group bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-500 transition space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-sky-100 text-sky-800">조류·닭·양계용</span>
+            <span class="text-xs font-bold text-slate-400 group-hover:text-sky-600">상세 보기 →</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Nutri A Poultry &amp; Birds</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">육계(생체중 ▲82.9g), 산란계(난각강도 ▲3.23%, Haugh Unit ▲2.59%), 오리·관상조류용 소개서 및 톤당 원가 계산기.</p>
+          <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-sky-700">
+            NutriA-Fowl-BR / LY / BD
+          </div>
+        </div>
+      </div>
+
+      <!-- 통합 코드 매핑 표 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">통합 원료 코드 체계 (기존 명칭 → Nutri A 표준)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">견적서 및 상담 시 <strong>-G (General 10배 희석, 30,000원/kg)</strong> 또는 <strong>-P (Power 원말, 100,000원/kg)</strong>를 붙여 표기합니다.</p>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-3">카테고리</th>
+                <th class="p-3">통합 코드 (Nutri A)</th>
+                <th class="p-3">기존 명칭</th>
+                <th class="p-3">핵심 기능 · 실증 요약</th>
+                <th class="p-3 text-right">견적</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <template x-for="item in allCatalog" :key="item.code">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="item.catBadge" x-text="item.catLabel"></span></td>
+                  <td class="p-3 font-extrabold text-slate-900" x-text="item.code"></td>
+                  <td class="p-3 text-slate-500" x-text="item.legacy"></td>
+                  <td class="p-3 text-slate-600" x-text="item.summary"></td>
+                  <td class="p-3 text-right"><button @click="quickQuote(item.code)" class="text-xs font-bold text-emerald-700 hover:underline">담기</button></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 반려동물용 (Nutri A Pet) 섹션 -->
+    <section x-show="activeCat === 'pet' || activeCat === 'all'" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 mb-1">Category 01 · Companion Animals</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">반려동물용 (Nutri A Pet)</h2>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+            <button @click="petViewMode = 'grid'" :class="petViewMode === 'grid' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'" class="px-2.5 py-1 rounded-lg transition">5종 비교</button>
+            <button @click="petViewMode = 'detail'" :class="petViewMode === 'detail' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'" class="px-2.5 py-1 rounded-lg transition">상세 보기</button>
+          </div>
+          <button @click="openQuoteWith(selectedPet)" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            견적서 담기
+          </button>
+        </div>
+      </div>
+
+      <!-- 5종 한눈에 비교 뷰 (기본값: 바로 이미지로 보고 의사결정!) -->
+      <div x-show="petViewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <template x-for="p in petProducts" :key="p.code">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div @click="openLightbox(p.img, p.code + ' | ' + p.name, p.dl)" class="group relative cursor-zoom-in bg-slate-50 border-b border-slate-100">
+              <img :src="p.img" :alt="p.name" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-72 object-contain bg-slate-50" />
+              <div style="display:none" class="w-full h-72 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+                <i data-lucide="image" class="w-8 h-8 opacity-40"></i>
+                <div class="font-semibold text-slate-600" x-text="p.code"></div>
+                <div class="text-[11px]" x-text="'이미지 경로: ' + p.img"></div>
+              </div>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[11px] font-bold backdrop-blur" x-text="p.code"></div>
+              <div class="absolute top-3 right-3 flex items-center gap-1.5 opacity-95">
+                <span class="p-1.5 rounded-lg bg-white/90 text-slate-700 shadow-sm" title="확대 보기"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i></span>
+                <a :href="p.img" :download="p.dl" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-emerald-700 shadow-sm" title="이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900" x-text="p.name"></h3>
+                <p class="text-xs text-slate-600 mt-1 line-clamp-2" x-text="p.data"></p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button @click="selectedPet = p.code; petViewMode = 'detail'" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">스펙 상세</button>
+                <button @click="openQuoteWith(p.code)" class="flex-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">견적 선택</button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- 개별 상세 뷰 -->
+      <div x-show="petViewMode === 'detail'" class="space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <template x-for="p in petProducts" :key="p.code">
+            <button @click="selectedPet = p.code" :class="selectedPet === p.code ? 'bg-emerald-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition" x-text="p.short"></button>
+          </template>
+        </div>
+
+        <template x-for="p in petProducts" :key="p.code">
+          <div x-show="selectedPet === p.code" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6">
+              <div @click="openLightbox(p.img, p.code + ' | ' + p.name, p.dl)" class="group relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img :src="p.img" :alt="p.name" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-auto object-contain" />
+                <div style="display:none" class="w-full h-80 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+                  <i data-lucide="image" class="w-10 h-10 opacity-40"></i>
+                  <div class="font-semibold text-slate-600" x-text="p.code"></div>
+                  <div class="text-[11px]" x-text="'이미지 경로: ' + p.img"></div>
+                </div>
+                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> 확대</span>
+                  <a :href="p.img" :download="p.dl" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-emerald-700 shadow-sm" title="원본 이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-6 space-y-4">
+              <div class="pb-3 border-b border-slate-100">
+                <span class="text-xs font-bold text-emerald-600" x-text="p.code + ' (기존: ' + p.legacy + ')'"></span>
+                <h3 class="text-xl font-bold text-slate-900" x-text="p.name"></h3>
+              </div>
+              <div class="grid grid-cols-1 gap-3 text-sm">
+                <div class="bg-slate-50 rounded-2xl p-4"><div class="font-bold text-slate-800 mb-1">핵심 한방 발효 성분</div><p class="text-slate-600" x-text="p.ingredients"></p></div>
+                <div class="bg-emerald-50/70 rounded-2xl p-4"><div class="font-bold text-emerald-900 mb-1">핵심 효능 및 실증 데이터</div><p class="text-emerald-800" x-text="p.data"></p></div>
+                <div class="bg-amber-50/70 rounded-2xl p-4"><div class="font-bold text-amber-900 mb-1">추천 제형 &amp; 표준 공정(SOP)</div><p class="text-amber-800" x-text="p.recipe"></p></div>
+              </div>
+              <div class="pt-1 flex gap-2">
+                <button @click="openQuoteWith(p.code)" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">이 원료로 견적서 작성</button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- 카툰 스토리보드 (5컷) -->
+      <div x-data="{ page: 1, total: 5 }" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 mb-1">참고용 스토리툰 (5컷)</span>
+            <h3 class="text-lg font-bold text-slate-900">한눈에 보는 KBIOS 특허 발효 기술의 원리</h3>
+          </div>
+          <a href="./assets/맛있는_발효_한방으로_다시_뛰는_노령_반려동물.pdf" download class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition" title="원본 PDF 저장">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> PDF
+          </a>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img :src="'./assets/cartoon_' + page + '.png'" :alt="'KBIOS 반려동물 한방 발효 카툰 ' + page + '페이지'" class="w-full h-auto object-contain max-h-[520px] mx-auto" />
+          <button @click="page = page > 1 ? page - 1 : total" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white shadow-md flex items-center justify-center text-slate-800"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+          <button @click="page = page < total ? page + 1 : 1" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white shadow-md flex items-center justify-center text-slate-800"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <template x-for="i in total" :key="i">
+              <button @click="page = i" :class="page === i ? 'w-7 bg-emerald-600' : 'w-2.5 bg-slate-300'" class="h-2.5 rounded-full transition-all"></button>
+            </template>
+            <span class="text-xs font-semibold text-slate-500 ml-2" x-text="page + ' / ' + total"></span>
+          </div>
+          <p class="text-xs text-slate-600 font-medium" x-text="['1화: 노령 반려동물의 고민과 시중 맹탕 영양제 논란','2화: 98℃ 열수 추출 & 바실러스 발효로 흡수율 극대화','3화: 16종 한방 배합비 조절로 완성한 5대 맞춤 솔루션','4화: 0.02~0.1% 초고농축, 사료·츄르에 섞으면 쓴맛 제로!','5화: 매일의 맛있는 한 끼가 선물하는 건강한 활력'][page - 1]"></p>
+        </div>
+      </div>
+
+      <!-- 반려동물 마진 시뮬레이터 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">반려동물 완제품 마진·ROI 시뮬레이터</h3>
+            <p class="text-xs text-slate-500">츄르·스틱 1개월분(450g) 기준 원료비 및 예상 순이익 계산</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button @click="selectPetGrade('general')" :class="petSim.grade === 'general' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">-G (3만원/kg)</button>
+            <button @click="selectPetGrade('power')" :class="petSim.grade === 'power' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">-P (10만원/kg)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">1박스 중량 (g)</label><input type="number" x-model.number="petSim.boxWeight" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">소비자 판매가 (원)</label><input type="number" step="500" x-model.number="petSim.salePrice" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1"><span>원료 투입 비율 (%)</span><span class="text-emerald-700 font-bold" x-text="petSim.dosage.toFixed(2) + '%'"></span></div>
+              <input type="range" :min="petSim.grade === 'power' ? 0.01 : 0.1" :max="petSim.grade === 'power' ? 0.1 : 1.0" :step="petSim.grade === 'power' ? 0.01 : 0.05" x-model.number="petSim.dosage" class="w-full accent-emerald-600" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">OEM 원가(원)</label><input type="number" step="100" x-model.number="petSim.oemCost" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">물류·CS(원)</label><input type="number" step="100" x-model.number="petSim.logisticsCost" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">마케팅(%)</label><input type="number" x-model.number="petSim.mktRate" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" /></div>
+            </div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-slate-300">1박스당 원료비</div><div class="text-2xl font-extrabold text-amber-300 mt-0.5" x-text="fmt(petIngredientCost) + '원'"></div></div>
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-slate-300">1박스당 순이익</div><div class="text-2xl font-extrabold text-emerald-400 mt-0.5" x-text="fmt(petUnitProfit) + '원'"></div><div class="text-[11px] text-emerald-300" x-text="'마진율 ' + petMargin.toFixed(1) + '%'"></div></div>
+            </div>
+            <div class="flex justify-between text-xs border-t border-white/10 pt-3">
+              <span class="text-slate-300">100kg 발주 시 생산 가능 수량</span>
+              <span class="font-bold text-amber-300" x-text="fmt(petBoxesPer100kg) + ' 박스'"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 축산동물용 (Nutri A Livestock) 섹션 -->
+    <section x-show="activeCat === 'livestock' || activeCat === 'all'" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 mb-1">Category 02 · Livestock &amp; Aquaculture</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">축산동물용 (흑염소 · 한우·젖소 · 양돈 · 어류)</h2>
+        </div>
+        <button @click="openQuoteWith('NutriA-Goat-AR')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-700 transition self-start sm:self-auto">
+          축산동물용 견적서 작성
+        </button>
+      </div>
+
+      <!-- 축종 선택 탭 -->
+      <div class="flex flex-wrap gap-2">
+        <template x-for="sp in livestockSpecies" :key="sp.key">
+          <button @click="selectedLivestock = sp.key" :class="selectedLivestock === sp.key ? 'bg-amber-600 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition" x-text="sp.tab"></button>
+        </template>
+      </div>
+
+      <template x-for="sp in livestockSpecies" :key="sp.key">
+        <div x-show="selectedLivestock === sp.key" class="space-y-6">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6">
+              <div @click="openLightbox(sp.img, sp.title, sp.dl)" class="group relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img :src="sp.img" :alt="sp.title" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-auto object-contain" />
+                <div style="display:none" class="w-full h-80 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+                  <i data-lucide="image" class="w-10 h-10 opacity-40"></i>
+                  <div class="font-semibold text-slate-600" x-text="sp.title"></div>
+                  <div class="text-[11px]" x-text="'이미지 경로: ' + sp.img"></div>
+                </div>
+                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> 확대</span>
+                  <a :href="sp.img" :download="sp.dl" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-amber-700 shadow-sm" title="원본 이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-6 space-y-4">
+              <div>
+                <span class="text-xs font-bold text-amber-700" x-text="sp.brand + ' · ' + sp.target"></span>
+                <h3 class="text-xl font-extrabold text-slate-900" x-text="sp.title"></h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1" x-text="sp.desc"></p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <template x-for="m in sp.metrics" :key="m.label">
+                  <div class="bg-slate-900 text-white rounded-2xl p-3.5">
+                    <div class="text-[11px] text-slate-300" x-text="m.label"></div>
+                    <div class="text-lg font-extrabold text-amber-400 mt-0.5" x-text="m.value"></div>
+                    <div class="text-[10px] text-slate-400" x-text="m.note"></div>
+                  </div>
+                </template>
+              </div>
+              <div class="space-y-2">
+                <template x-for="line in sp.lines" :key="line.code">
+                  <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                    <div>
+                      <span class="font-extrabold text-slate-900" x-text="line.code"></span>
+                      <span class="text-slate-500 ml-1" x-text="'(기존: ' + line.legacy + ')'"></span>
+                      <div class="text-slate-600 mt-0.5" x-text="line.note"></div>
+                    </div>
+                    <button @click="openQuoteWith(line.code)" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold hover:bg-amber-200 transition">견적 선택</button>
+                  </div>
+                </template>
+              </div>
+              <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200 text-xs text-amber-900">
+                <strong>급여 가이드:</strong> <span x-text="sp.dosage"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 흑염소 전용: 에코피드 1·2차 검증 인포그래픽 + 냄새·육질·증체 + Q1~Q4 -->
+          <div x-show="sp.key === 'goat'" class="space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 mb-1">1·2차 검증 결론 인포그래픽</span>
+                  <h3 class="text-lg sm:text-xl font-bold text-slate-900">냄새 저감 · 프리미엄 육질 · 비육 증체를 한 번에</h3>
+                  <p class="text-xs text-slate-500">안산 도매시장 순환사료(에코피드) 급여 염소육 6개월·9개월 검증 (농협축산연구원 분석 2026.12)</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                  <div class="font-bold text-slate-900 mb-1">1. 냄새 케어 (사양 + 고기)</div>
+                  <p class="text-slate-600 leading-relaxed">사양 시 암모니아 가스·변 냄새 및 반추위 메탄 저감 보조. 염소육은 총지방·포화지방 급감으로 느끼함과 누린내·잡내 부담 완화 지향.</p>
+                </div>
+                <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200">
+                  <div class="font-bold text-emerald-900 mb-1">2. 육질 개선 (1·2차 검증)</div>
+                  <p class="text-emerald-900/90 leading-relaxed">콜레스테롤 최대 -49.3%(6개월 34.21mg), 고단백 유지(20.63g / 19.66g), 5대 항생제 전 항목 음성(불검출).</p>
+                </div>
+                <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200">
+                  <div class="font-bold text-amber-900 mb-1">3. 증체 &amp; 지방의 질적 전환</div>
+                  <p class="text-amber-900/90 leading-relaxed">9개월 비육 시 육즙(지방 7.82g)은 유지하면서 포화지방은 1.26g(16.1%)으로 6개월 차 대비 30.3% 추가 저감.</p>
+                </div>
+              </div>
+              <div @click="openLightbox('./assets/goat_ecofeed_infographic.jpg', '염소육 1·2차 검증 인포그래픽', 'KBIOS_염소육_1_2차_검증_인포그래픽.jpg')" class="relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img src="./assets/goat_ecofeed_infographic.jpg" alt="안산 도매시장 순환사료 급여 염소육 1·2차 검증 인포그래픽" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-auto object-contain max-h-[820px] mx-auto" />
+                <div style="display:none" class="w-full h-64 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+                  <i data-lucide="image" class="w-8 h-8 opacity-40"></i>
+                  <div class="font-semibold text-slate-600">염소육 1·2차 검증 인포그래픽</div>
+                  <div class="text-[11px]">이미지 경로: ./assets/goat_ecofeed_infographic.jpg</div>
+                </div>
+                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> 확대</span>
+                  <a href="./assets/goat_ecofeed_infographic.jpg" download="KBIOS_염소육_1_2차_검증_인포그래픽.jpg" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-emerald-700 shadow-sm" title="원본 이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 흑염소 월령별 급여 & 번식·난산 예방 Q&A (인라인 이미지 + 요약 카드) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 mb-1">농가 사양·번식 가이드</span>
+                <h3 class="text-lg font-bold text-slate-900">월령별 급여 비율 &amp; 번식·난산 예방 Q&amp;A</h3>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5">
+                  <div @click="openLightbox('./assets/goat_qa_guide.png', '흑염소 월령별 급여·번식 Q&A 가이드', 'KBIOS_염소흑염소_QnA_가이드.png')" class="relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                    <img src="./assets/goat_qa_guide.png" alt="흑염소 월령별 급여 및 번식·난산 예방 Q&A 인포그래픽" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-auto object-contain" />
+                    <div style="display:none" class="w-full h-64 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+                      <i data-lucide="image" class="w-8 h-8 opacity-40"></i>
+                      <div class="font-semibold text-slate-600">흑염소 Q&amp;A 인포그래픽</div>
+                      <div class="text-[11px]">이미지 경로: ./assets/goat_qa_guide.png</div>
+                    </div>
+                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
+                      <span class="p-1.5 rounded-lg bg-slate-900/75 text-white"><i data-lucide="maximize-2" class="w-3 h-3"></i></span>
+                      <a href="./assets/goat_qa_guide.png" download="KBIOS_염소흑염소_QnA_가이드.png" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700"><i data-lucide="download" class="w-3 h-3"></i></a>
+                    </div>
+                  </div>
+                </div>
+                <div class="lg:col-span-7 grid grid-cols-1 gap-3 text-xs sm:text-sm">
+                  <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200"><div class="font-bold text-emerald-800 mb-1">Q1. 첫 발정과 10개월 초산은?</div><p class="text-slate-600">임신 기간 약 150일(5개월). 10개월 초산은 5개월령 조기 교배를 뜻하며 골반이 덜 자란 상태라 난산 위험이 큽니다.</p></div>
+                  <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200"><div class="font-bold text-emerald-800 mb-1">Q2. 첨가제가 난산을 유발하나요?</div><p class="text-slate-600">난산의 직접 원인은 첨가제가 아니라 조기 합사입니다. 본 특허 조성물은 골밀도·칼슘 축적을 함께 돕습니다.</p></div>
+                  <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200"><div class="font-bold text-emerald-800 mb-1">Q3. 안전한 첫 교배 시기는?</div><p class="text-slate-600">생후 3~4개월령부터 암·수를 분리 사육하고, 성체 체중 60~70%(통상 8~10개월령 이상) 도달 후 교배하세요.</p></div>
+                  <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200"><div class="font-bold text-emerald-900 mb-1">Q4. 초산 난산 시 어떻게 대처하나요?</div><p class="text-emerald-900/90">분만 보조 시 <strong>축산용 산과 윤활제(OB 젤)</strong>를 산도에 충분히 도포하여 부드럽게 분만을 도와주세요. 양수 파열 후 30분~1시간 이상 진전이 없거나 자궁경관이 닫힌 경우 즉시 수의사를 호출하세요.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- 축산 공통 톤당 원가 계산기 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">사료 톤당 첨가 원가 계산기 (축산·양계 공통)</h3>
+            <p class="text-xs text-slate-500">월 사료 사용량과 톤당 투입량으로 예상 원료비를 바로 확인하세요.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button @click="selectFeedGrade('general')" :class="feedSim.grade === 'general' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">-G (3만원/kg)</button>
+            <button @click="selectFeedGrade('power')" :class="feedSim.grade === 'power' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">-P (10만원/kg)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">월 사료 사용량 (톤)</label><input type="number" min="1" step="10" x-model.number="feedSim.monthlyTons" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1"><span>사료 1톤당 투입량 (kg/톤)</span><span class="text-amber-700 font-bold" x-text="feedSim.kgPerTon.toFixed(2) + ' kg/톤'"></span></div>
+              <input type="range" :min="feedSim.grade === 'power' ? 0.1 : 0.5" :max="feedSim.grade === 'power' ? 0.5 : 3.0" :step="0.1" x-model.number="feedSim.kgPerTon" class="w-full accent-amber-600" />
+            </div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-2xl p-6 space-y-2.5 text-sm">
+            <div class="flex justify-between"><span class="text-slate-300">사료 1톤당 원료비</span><span class="font-extrabold text-amber-400 text-lg" x-text="fmt(feedCostPerTon) + '원'"></span></div>
+            <div class="flex justify-between"><span class="text-slate-300">월 필요 원료량</span><span class="font-bold" x-text="fmt(feedMonthlyKg) + ' kg'"></span></div>
+            <div class="flex justify-between"><span class="text-slate-300">100kg 발주 시 배합 가능 사료</span><span class="font-bold text-emerald-400" x-text="fmt(feedTonsPer100kg) + ' 톤'"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 조류·닭·양계용 (Nutri A Poultry & Birds) 섹션 -->
+    <section x-show="activeCat === 'poultry' || activeCat === 'all'" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-100 text-sky-800 mb-1">Category 03 · Poultry &amp; Ornamental Birds</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">조류·닭·양계용 (Nutri A Poultry)</h2>
+        </div>
+        <button @click="openQuoteWith('NutriA-Fowl-BR')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-sky-700 text-white hover:bg-sky-800 transition self-start sm:self-auto">
+          양계·조류 견적서 작성
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6">
+          <div @click="openLightbox('./assets/NutriFowl_brochure.png', 'Nutri A Poultry (닭·양계·조류) 원료 소개서', 'KBIOS_NutriA_Poultry_소개서.png')" class="group relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img src="./assets/NutriFowl_brochure.png" alt="Nutri A Poultry 원료 소개서" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-auto object-contain" />
+            <div style="display:none" class="w-full h-80 flex-col items-center justify-center p-6 text-center bg-slate-50 text-slate-400 text-xs gap-2">
+              <i data-lucide="image" class="w-10 h-10 opacity-40"></i>
+              <div class="font-semibold text-slate-600">Nutri A Poultry 소개서</div>
+              <div class="text-[11px]">이미지 경로: ./assets/NutriFowl_brochure.png</div>
+            </div>
+            <div class="absolute top-3 right-3 flex items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur flex items-center gap-1"><i data-lucide="maximize-2" class="w-3 h-3"></i> 확대</span>
+              <a href="./assets/NutriFowl_brochure.png" download="KBIOS_NutriA_Poultry_소개서.png" @click.stop class="p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-sky-700 shadow-sm" title="원본 이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5"><div class="text-[11px] text-slate-300">육계 생체중</div><div class="text-lg font-extrabold text-sky-300 mt-0.5">▲ +82.9g</div><div class="text-[10px] text-slate-400">한경대 120수</div></div>
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5"><div class="text-[11px] text-slate-300">일당증체량</div><div class="text-lg font-extrabold text-emerald-300 mt-0.5">▲ +2.17g</div><div class="text-[10px] text-slate-400">PBMC/Spleen↑</div></div>
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5"><div class="text-[11px] text-slate-300">난각강도</div><div class="text-lg font-extrabold text-amber-300 mt-0.5">▲ 3.23%</div><div class="text-[10px] text-slate-400">난각두께 ▲2.9%</div></div>
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5"><div class="text-[11px] text-slate-300">신선도(HU)</div><div class="text-lg font-extrabold text-white mt-0.5">▲ 2.59%</div><div class="text-[10px] text-slate-400">콜레스테롤 ▼2.77%</div></div>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">NutriA-Fowl-BR <span class="text-slate-500 font-normal">(기존: NutriFowl-BR)</span></div>
+                <div class="text-slate-600 mt-0.5">육계·토종닭 증체·면역 강화, 콕시디움 원충 배출 감소, 계사 암모니아 악취 저감 보조</div>
+              </div>
+              <button @click="openQuoteWith('NutriA-Fowl-BR')" class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 font-bold hover:bg-sky-200">견적 선택</button>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">NutriA-Fowl-LY <span class="text-slate-500 font-normal">(기존: NutriFowl-LY)</span></div>
+                <div class="text-slate-600 mt-0.5">산란계·오리 산란율 ▲1.4%, 난각두께 ▲2.9%, 난각강도 ▲3.23%(파란율 감소), 신선도 개선</div>
+              </div>
+              <button @click="openQuoteWith('NutriA-Fowl-LY')" class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 font-bold hover:bg-sky-200">견적 선택</button>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">NutriA-Fowl-BD <span class="text-slate-500 font-normal">(관상조류·앵무새)</span></div>
+                <div class="text-slate-600 mt-0.5">관상조류 깃털 윤기, 활력 증진, 환절기 호흡기 관리 보조 (알곡·펠렛 대비 0.1~0.2% 혼합)</div>
+              </div>
+              <button @click="openQuoteWith('NutriA-Fowl-BD')" class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 font-bold hover:bg-sky-200">견적 선택</button>
+            </div>
+          </div>
+
+          <div class="bg-sky-50/70 rounded-xl p-4 border border-sky-200 text-xs text-sky-900">
+            <strong>표준 급여 가이드:</strong> 육계·산란계·오리 배합사료 1톤당 <strong>KB-General(-G) 1kg</strong> (Power 원말 100g/톤). 폭염·환절기 스트레스기에는 일시적으로 1.5~2배 증량 권장.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 공통 푸터 -->
+    <footer class="bg-white rounded-2xl p-6 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-3">
+        <img src="./assets/KBIOS_LOGO_2_2.png" alt="KBIOS 공식 로고" class="h-7 w-auto object-contain" />
+        <div class="border-l border-slate-200 pl-3 space-y-0.5">
+          <div class="font-bold text-slate-800">주식회사 케이바이오스 (KBIOS Inc.)</div>
+          <div>서울특별시 서초구 매헌로 24, 505호</div>
+          <div>Tel. 031-699-3510 / 010-7196-1342 | www.kbios.co.kr</div>
+        </div>
+      </div>
+      <div class="text-center sm:text-right space-y-0.5">
+        <div>특허 제10-1776277호 · 상표 제40-1358465호 · ISO 9001 / 14001</div>
+        <div>© 2026 KBIOS Inc. All rights reserved.</div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 모바일 하단 고정 CTA 바 (견적서 전용) -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-2">
+      <a href="tel:010-7196-1342" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-bold">
+        <i data-lucide="phone" class="w-4 h-4"></i> 전화 문의
+      </a>
+      <button @click="openQuoteModal()" class="flex-[1.5] py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-1.5">
+        <i data-lucide="file-text" class="w-4 h-4"></i> 공식 견적서 발급
+      </button>
+    </div>
+  </div>
+
+  <!-- 전체 이미지 한눈에 비교 모달 -->
+  <div x-show="openGalleryAll" x-cloak @click.self="openGalleryAll = false" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Nutri A 전체 원료 소개서 한눈에 비교</h3>
+          <p class="text-xs text-slate-500">각 소개서를 클릭해 크게 확인하고, 필요한 경우 우측 아이콘으로 저장하세요.</p>
+        </div>
+        <button @click="openGalleryAll = false" class="p-2 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[70vh] overflow-y-auto pr-1">
+        <template x-for="g in galleryItems" :key="g.dl">
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col">
+            <img :src="g.img" :alt="g.title" @click="openLightbox(g.img, g.title, g.dl)" class="w-full h-48 object-contain bg-white cursor-zoom-in p-1" />
+            <div class="p-2.5 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold text-slate-800 truncate" x-text="g.title"></div>
+              <a :href="g.img" :download="g.dl" class="shrink-0 p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="이미지 저장"><i data-lucide="download" class="w-3.5 h-3.5"></i></a>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- 단일 이미지 라이트박스 -->
+  <div x-show="lightbox.src" x-cloak @click.self="lightbox.src = ''" class="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur flex items-center justify-center p-4 no-print">
+    <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div class="font-bold text-sm text-slate-900 truncate" x-text="lightbox.title"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a :href="lightbox.src" :download="lightbox.dl" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> 저장</a>
+          <button @click="lightbox.src = ''" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="p-2 bg-slate-100 max-h-[82vh] overflow-y-auto">
+        <img :src="lightbox.src" class="w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 공식 견적서 전용 모달 (NH농협은행 계좌 정보 내장) -->
+  <div x-show="quoteModal" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 no-print">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">공식 견적서 (Quotation)</span>
+          <span class="text-xs text-slate-500">Nutri Additives (Nutri A)</span>
+        </div>
+        <button @click="quoteModal = false" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="print-area" class="p-6 space-y-5 text-sm">
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4">
+          <div>
+            <img src="./assets/KBIOS_LOGO_2_2.png" alt="KBIOS 공식 로고" class="h-8 w-auto mb-2" />
+            <h3 class="text-2xl font-extrabold tracking-tight">Nutri A 원료 공급 견적서</h3>
+            <p class="text-xs text-slate-500 mt-0.5" x-text="'발행일: ' + todayStr + ' | 유효기간: 발행일로부터 30일'"></p>
+          </div>
+          <div class="text-right text-xs text-slate-600 space-y-0.5">
+            <div class="font-bold text-slate-900 text-sm">주식회사 케이바이오스 (KBIOS Inc.)</div>
+            <div>서울특별시 서초구 매헌로 24, 505호</div>
+            <div>Tel. 031-699-3510 / 010-7196-1342</div>
+            <div>www.kbios.co.kr</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl no-print">
+          <input type="text" x-model="client.company" placeholder="수신처 상호명 / 농장명" class="rounded-lg border border-slate-300 px-3 py-2" />
+          <input type="text" x-model="client.manager" placeholder="담당자 성함 / 직책" class="rounded-lg border border-slate-300 px-3 py-2" />
+          <input type="text" x-model="client.phone" placeholder="연락처 (010-0000-0000)" class="rounded-lg border border-slate-300 px-3 py-2" />
+          <input type="email" x-model="client.email" placeholder="회신 받을 이메일 주소" class="rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">규격 / 농축도</label>
+            <select x-model="quote.grade" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+              <option value="general">KB-General (-G / 30,000원/kg)</option>
+              <option value="power">KB-Power (-P / 100,000원/kg)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nutri A 품목 코드</label>
+            <select x-model="quote.code" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+              <template x-for="item in allCatalog" :key="item.code">
+                <option :value="item.code" x-text="item.code + ' (' + item.catLabel + ')'"></option>
+              </template>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">견적 수량 (kg / MOQ 100kg)</label>
+            <input type="number" min="100" step="100" x-model.number="quote.kg" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-3">품목 / 규격</th>
+                <th class="p-3 text-right">수량</th>
+                <th class="p-3 text-right">단가</th>
+                <th class="p-3 text-right">공급가액</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3 font-semibold">
+                  <span x-text="quote.code + (quote.grade === 'power' ? '-P (원말)' : '-G (10배 희석)')"></span><br/>
+                  <span class="text-xs font-normal text-slate-500" x-text="currentQuoteSummary()"></span>
+                </td>
+                <td class="p-3 text-right" x-text="fmt(quote.kg) + ' kg'"></td>
+                <td class="p-3 text-right" x-text="fmt(quoteUnitPrice) + '원'"></td>
+                <td class="p-3 text-right font-bold" x-text="fmt(quoteSupply) + '원'"></td>
+              </tr>
+            </tbody>
+            <tfoot class="bg-slate-50 font-semibold">
+              <tr>
+                <td colspan="3" class="p-3 text-right">부가가치세 (VAT 10%)</td>
+                <td class="p-3 text-right" x-text="fmt(quoteVat) + '원'"></td>
+              </tr>
+              <tr class="text-slate-900 text-base">
+                <td colspan="3" class="p-3 text-right font-extrabold">견적 합계 금액</td>
+                <td class="p-3 text-right font-extrabold text-emerald-700" x-text="fmt(quoteTotal) + '원'"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-slate-800 space-y-1">
+            <div class="font-bold text-amber-900">입금 계좌 안내 (NH농협은행)</div>
+            <div>• <strong>은행명:</strong> NH농협은행 (NH더퍼스트기업통장)</div>
+            <div>• <strong>계좌번호:</strong> <span class="font-extrabold text-slate-900">301-0388-6300-21</span></div>
+            <div>• <strong>예금주:</strong> 주식회사 케이바이오스</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-4 text-slate-700 space-y-1">
+            <div class="font-bold text-emerald-900">공급 및 결제 조건</div>
+            <div>• <strong>선입금 50%:</strong> <span class="font-bold text-slate-900" x-text="fmt(quoteTotal / 2) + '원'"></span></div>
+            <div>• <strong>잔금 50%(출고 시):</strong> <span class="font-bold text-slate-900" x-text="fmt(quoteTotal / 2) + '원'"></span></div>
+            <div>• 20kg 방습 지퍼백 / 영업일 7~10일 이내 출고</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
+        <button @click="printQuote()" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm hover:bg-slate-100 transition">인쇄 / PDF 저장</button>
+        <button @click="copyQuoteText()" class="py-2.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm hover:bg-amber-300 transition">카톡/문자 복사</button>
+        <button @click="sendQuoteEmail()" class="py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition">이메일 발송</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function nutriAApp() {
+      return {
+        activeCat: 'all',
+        petViewMode: 'grid',
+        selectedPet: 'NutriA-Pet-IM',
+        selectedLivestock: 'goat',
+        openGalleryAll: false,
+        lightbox: { src: '', title: '', dl: '' },
+        quoteModal: false,
+        todayStr: new Date().toLocaleDateString('ko-KR'),
+        client: { company: '', manager: '', phone: '', email: '' },
+        quote: { grade: 'general', code: 'NutriA-Goat-AR', kg: 100 },
+
+        petSim: { grade: 'general', boxWeight: 450, salePrice: 25000, dosage: 0.20, oemCost: 3200, logisticsCost: 3500, mktRate: 40 },
+        feedSim: { grade: 'general', monthlyTons: 50, kgPerTon: 1.0 },
+
+        allCatalog: [
+          { catLabel: '반려동물', catBadge: 'bg-emerald-100 text-emerald-800', code: 'NutriA-Pet-IM', legacy: 'NutriPet-IM', summary: '면역·활력 케어 (조사포닌 1.5~2.0%↑, T-cell 활성화)' },
+          { catLabel: '반려동물', catBadge: 'bg-emerald-100 text-emerald-800', code: 'NutriA-Pet-JT', legacy: 'NutriPet-JT', summary: '관절·뼈 강화 (특허 청구항 7항, 골밀도·칼슘 축적)' },
+          { catLabel: '반려동물', catBadge: 'bg-emerald-100 text-emerald-800', code: 'NutriA-Pet-SK', legacy: 'NutriPet-SK', summary: '피부·모질 케어 (천연 항염 배당체, 알러지 진정)' },
+          { catLabel: '반려동물', catBadge: 'bg-emerald-100 text-emerald-800', code: 'NutriA-Pet-EY', legacy: 'NutriPet-EY', summary: '눈 영양 케어 (안토시아닌·카탈폴, 눈물자국 완화)' },
+          { catLabel: '반려동물', catBadge: 'bg-emerald-100 text-emerald-800', code: 'NutriA-Pet-GT', legacy: 'NutriPet-GT', summary: '장·디톡스 케어 (바실러스 발효물, 변 냄새 저감)' },
+          { catLabel: '축산·염소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Goat-AR', legacy: 'NutriGoat-AR', summary: '흑염소 무취·육질 강화 (콜레스테롤 ▼49.3%, 포화지방 1.26g)' },
+          { catLabel: '축산·염소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Goat-PW', legacy: 'NutriGoat-PW', summary: '흑염소 증체·골격 강화 (사료효율 개선, 출하일령 단축)' },
+          { catLabel: '축산·염소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Goat-GD', legacy: 'NutriGoat-GD', summary: '흑염소 자축 면역·폐사방지 (설사·호흡기 방어, 악취 저감)' },
+          { catLabel: '축산·소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Cow-AD', legacy: 'NutriCow-AD', summary: '한우·젖소 증체·비육 (한우 ▲24%, 홀스타인 ▲14%)' },
+          { catLabel: '축산·소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Cow-GD', legacy: 'NutriCow-GD', summary: '송아지 면역·폐사방지 (홀스타인 폐사율 ▼75%)' },
+          { catLabel: '축산·소', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Cow-MQ', legacy: 'NutriCow-MQ', summary: '육질·등급·착유 개선 (콜레스테롤 저감, 착유량 증대)' },
+          { catLabel: '축산·돼지', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Pig-GD', legacy: 'NutriPig-GD', summary: '양돈 자돈 설사·호흡기 방어 (설사 4.55%→0%, 폐사 ▼50%)' },
+          { catLabel: '축산·돼지', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Pig-AD', legacy: 'NutriPig-AD', summary: '양돈 비육·지육률 향상 (지육률 71.9%→74.4%)' },
+          { catLabel: '축산·어류', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Aqua-GR', legacy: 'NutriAqua-GR', summary: '양식 어류 성장·생존률 (출하 사육일수 2~3개월 단축)' },
+          { catLabel: '축산·어류', catBadge: 'bg-amber-100 text-amber-800', code: 'NutriA-Aqua-CL', legacy: 'NutriAqua-CL', summary: '관상어·수질·질병 대응 (암모니아 저감·수질 안정화 보조)' },
+          { catLabel: '조류·양계', catBadge: 'bg-sky-100 text-sky-800', code: 'NutriA-Fowl-BR', legacy: 'NutriFowl-BR', summary: '육계 증체·면역 강화 (생체중 ▲82.9g, 일당증체 ▲2.17g)' },
+          { catLabel: '조류·양계', catBadge: 'bg-sky-100 text-sky-800', code: 'NutriA-Fowl-LY', legacy: 'NutriFowl-LY', summary: '산란계 난각·신선도 강화 (난각강도 ▲3.23%, HU ▲2.59%)' },
+          { catLabel: '조류·관상', catBadge: 'bg-sky-100 text-sky-800', code: 'NutriA-Fowl-BD', legacy: '관상조류용', summary: '관상조류·앵무새 활력·깃털 윤기·환절기 케어' }
+        ],
+
+        petProducts: [
+          { code: 'NutriA-Pet-IM', legacy: 'NutriPet-IM', short: '면역·활력', name: '면역·활력 케어', img: './assets/NutriPet_IM.png', dl: 'KBIOS_NutriA_Pet_IM.png', ingredients: '당귀·천궁·감초·인동·어성초·유근피 복합 발효물', data: '조사포닌 1.5~2.0%↑, T-cell 활성화, 송아지/자돈 폐사율 ▼75% 실증 적용', recipe: '면역 케어 츄르(저온 후첨), 노령견 스틱, 정제, 사료 토퍼' },
+          { code: 'NutriA-Pet-JT', legacy: 'NutriPet-JT', short: '관절·뼈', name: '관절·뼈 강화', img: './assets/NutriPet_JT.png', dl: 'KBIOS_NutriA_Pet_JT.png', ingredients: '건지황·서목태·갈근·당귀·우슬·황칠나무 발효 포뮬러', data: '특허 청구항 7항: 골밀도·골기질·뼈 칼슘 축적 증가 입증', recipe: '관절 강화 츄르, 슬개골 트릿, 소프트츄, 사료 토퍼' },
+          { code: 'NutriA-Pet-SK', legacy: 'NutriPet-SK', short: '피부·모질', name: '피부·모질 케어', img: './assets/NutriPet_SK.png', dl: 'KBIOS_NutriA_Pet_SK.png', ingredients: '어성초·인동·진피·인진쑥·쑥·감초 배당체 농축 발효물', data: '천연 항염 배당체(퀘르시트린 등), 염소육 콜레스테롤 ▼49.3% 실증 검증', recipe: '피부·모질 츄르, 저알러지 간식, 영양 스틱, 사료 토퍼' },
+          { code: 'NutriA-Pet-EY', legacy: 'NutriPet-EY', short: '눈 영양', name: '눈 영양 케어', img: './assets/NutriPet_EY.png', dl: 'KBIOS_NutriA_Pet_EY.png', ingredients: '소엽·건지황·호박·구기자·결명자·감초 발효 추출물', data: '안토시아닌·카탈폴 항산화, 눈물자국(포르피린) 개선 보조', recipe: '눈 영양 츄르, 눈물자국 스틱, 소프트츄, 분말 토퍼' },
+          { code: 'NutriA-Pet-GT', legacy: 'NutriPet-GT', short: '장·디톡스', name: '장·디톡스 케어', img: './assets/NutriPet_GT.png', dl: 'KBIOS_NutriA_Pet_GT.png', ingredients: '바실러스 서브틸리스 발효물·유근피·대맥·진피·감초·서목태', data: '유익균 증식, 양돈·축우 설사 ▼50%, 암모니아·황화수소 가스 저감', recipe: '실내 배변 케어 츄르, 유산균 스틱, 소프트츄, 배합사료' }
+        ],
+
+        livestockSpecies: [
+          {
+            key: 'goat', tab: '염소·흑염소 (NutriA-Goat)', brand: 'Nutri A Goat', target: '300두 이상 전업농 전용',
+            title: '염소·흑염소 한방 발효 솔루션', desc: '사양 환경의 악취 저감 보조부터 에코피드 1·2차 성분 검증(저콜레스테롤·초저포화지방·5대 항생제 불검출)까지.',
+            img: './assets/NutriGoat_brochure.png', dl: 'KBIOS_NutriA_Goat_소개서.png',
+            metrics: [
+              { label: '콜레스테롤 (6개월)', value: '▼ 49.3%', note: '67.50 → 34.21mg/100g' },
+              { label: '포화지방 (9개월)', value: '1.26g', note: '지방 내 16.1% 수준' },
+              { label: '5대 항생제 잔류', value: '전 항목 음성', note: '농협축산연구원 분석' }
+            ],
+            lines: [
+              { code: 'NutriA-Goat-AR', legacy: 'NutriGoat-AR', note: '출하 전 60~90일 비육기 집중 (노린내·잡내 부담 완화 및 육질 개선)' },
+              { code: 'NutriA-Goat-PW', legacy: 'NutriGoat-PW', note: '육성·비육기 증체·골밀도·칼슘 축적 및 사료효율 개선' },
+              { code: 'NutriA-Goat-GD', legacy: 'NutriGoat-GD', note: '자축·환절기 설사·호흡기 방어 및 축사 암모니아 악취 저감 보조' }
+            ],
+            dosage: '배합사료 1톤당 KB-General(-G) 1~2kg (Power 원말은 100~200g/톤). 300두 90일 집중 급여 시 1두당 약 2,700원.'
+          },
+          {
+            key: 'cow', tab: '한우·젖소 (NutriA-Cow)', brand: 'Nutri A Cow', target: '한우 · 홀스타인 비육우 · 착유우',
+            title: '대가축(한우·젖소) 한방 발효 솔루션', desc: '송아지 폐사 예방부터 비육우 일당증체·육질 등급 향상, 착유우 유량 개선까지.',
+            img: './assets/NutriCow_brochure.png', dl: 'KBIOS_NutriA_Cow_소개서.png',
+            metrics: [
+              { label: '한우 일당증체량', value: '▲ 24%', note: '0.97 → 1.22kg/일' },
+              { label: '홀스타인 비육우', value: '▲ 14%', note: '1.47 → 1.65kg/일' },
+              { label: '송아지 폐사율', value: '▼ 75%', note: '800두 현장 비교' }
+            ],
+            lines: [
+              { code: 'NutriA-Cow-AD', legacy: 'NutriCow-AD', note: '비육우 일당증체량 및 사료효율 개선' },
+              { code: 'NutriA-Cow-GD', legacy: 'NutriCow-GD', note: '송아지 설사 ▼50%, 폐사율 ▼75%, 분만두수 ▲60%' },
+              { code: 'NutriA-Cow-MQ', legacy: 'NutriCow-MQ', note: '콜레스테롤 저감(70.22→60.08), 보수력·pH 안정화, 착유량 증대' }
+            ],
+            dosage: '송아지 10~20g/일 · 비육우 20~30g/일 · 착유우 30~50g/일 (KB-General 기준, Power 원말은 1/10 투입).'
+          },
+          {
+            key: 'pig', tab: '돼지·양돈 (NutriA-Pig)', brand: 'Nutri A Pig', target: '이유자돈 · 비육돈 · 모돈',
+            title: '돼지(양돈) 면역·장관·지육률 솔루션', desc: '항생제 대체 사양으로 이유자돈 설사와 호흡기 질환을 줄이고 돈사 악취를 낮춥니다.',
+            img: './assets/NutriPig_brochure.png', dl: 'KBIOS_NutriA_Pig_소개서.png',
+            metrics: [
+              { label: '이유자돈 설사율', value: '4.55%→0%', note: '35일 사양실험' },
+              { label: '폐사율 변화', value: '▼ 50%', note: '9.09% → 4.55%' },
+              { label: '지육률 향상', value: '▲ 2.5%', note: '71.9% → 74.4%' }
+            ],
+            lines: [
+              { code: 'NutriA-Pig-GD', legacy: 'NutriPig-GD', note: '이유자돈 설사·호흡기(27.27%→18.18%) 방어 및 폐사율 감소' },
+              { code: 'NutriA-Pig-AD', legacy: 'NutriPig-AD', note: '지육률 향상, 출하일령 단축, 돈사 암모니아·황화수소 저감' }
+            ],
+            dosage: '자돈 10g/일 · 모돈·비육돈 배합사료 1톤당 1kg (KB-General 기준, Power 원말은 100g/톤).'
+          },
+          {
+            key: 'aqua', tab: '어류·수족관 (NutriA-Aqua)', brand: 'Nutri A Aqua', target: '양식장(넙치 등) · 수족관 관상어',
+            title: '어류(양식장·수족관) 활력·성장 솔루션', desc: '사료 효율을 높여 출하 사육일수를 단축하고, 수조 유기물·암모니아 저감을 보조합니다.',
+            img: './assets/NutriAqua_brochure.png', dl: 'KBIOS_NutriA_Aqua_소개서.png',
+            metrics: [
+              { label: '출하 사육일수', value: '2~3개월 ↓', note: '양식 출하 주기 단축' },
+              { label: 'EP 치어/육성', value: '0.5%', note: '사료 중량 대비' },
+              { label: '질병대응기', value: '1.0%', note: 'EP · MP 공통' }
+            ],
+            lines: [
+              { code: 'NutriA-Aqua-GR', legacy: 'NutriAqua-GR', note: '양식 어류 증체량·체장 증가 및 생존률 향상' },
+              { code: 'NutriA-Aqua-CL', legacy: 'NutriAqua-CL', note: '관상어 스트레스 완화, 수조 유기물 부패·암모니아 저감 보조' }
+            ],
+            dosage: 'EP사료: 치어 0.5% / 육성 0.5% / 질병대응 1.0% · MP사료: 치어 0.5% / 육성 0.3~0.5% / 질병대응 1.0%.'
+          }
+        ],
+
+        galleryItems: [
+          { title: 'NutriA-Pet-IM (면역)', img: './assets/NutriPet_IM.png', dl: 'KBIOS_NutriA_Pet_IM.png' },
+          { title: 'NutriA-Pet-JT (관절)', img: './assets/NutriPet_JT.png', dl: 'KBIOS_NutriA_Pet_JT.png' },
+          { title: 'NutriA-Pet-SK (피부)', img: './assets/NutriPet_SK.png', dl: 'KBIOS_NutriA_Pet_SK.png' },
+          { title: 'NutriA-Pet-EY (눈)', img: './assets/NutriPet_EY.png', dl: 'KBIOS_NutriA_Pet_EY.png' },
+          { title: 'NutriA-Pet-GT (장)', img: './assets/NutriPet_GT.png', dl: 'KBIOS_NutriA_Pet_GT.png' },
+          { title: 'NutriA-Goat (흑염소 소개서)', img: './assets/NutriGoat_brochure.png', dl: 'KBIOS_NutriA_Goat_소개서.png' },
+          { title: '염소육 1·2차 검증 인포그래픽', img: './assets/goat_ecofeed_infographic.jpg', dl: 'KBIOS_염소육_1_2차_검증_인포그래픽.jpg' },
+          { title: '흑염소 월령별 급여·번식 Q&A', img: './assets/goat_qa_guide.png', dl: 'KBIOS_염소흑염소_QnA_가이드.png' },
+          { title: 'NutriA-Cow (한우·젖소)', img: './assets/NutriCow_brochure.png', dl: 'KBIOS_NutriA_Cow_소개서.png' },
+          { title: 'NutriA-Pig (돼지·양돈)', img: './assets/NutriPig_brochure.png', dl: 'KBIOS_NutriA_Pig_소개서.png' },
+          { title: 'NutriA-Fowl (닭·양계)', img: './assets/NutriFowl_brochure.png', dl: 'KBIOS_NutriA_Poultry_소개서.png' },
+          { title: 'NutriA-Aqua (어류·수족관)', img: './assets/NutriAqua_brochure.png', dl: 'KBIOS_NutriA_Aqua_소개서.png' }
+        ],
+
+        switchCat(cat) {
+          this.activeCat = cat;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          this.$nextTick(() => lucide.createIcons());
+        },
+        openLightbox(src, title, dl) {
+          this.lightbox = { src, title, dl };
+          this.$nextTick(() => lucide.createIcons());
+        },
+        selectPetGrade(g) {
+          this.petSim.grade = g;
+          this.petSim.dosage = g === 'power' ? 0.02 : 0.20;
+        },
+        selectFeedGrade(g) {
+          this.feedSim.grade = g;
+          this.feedSim.kgPerTon = g === 'power' ? 0.1 : 1.0;
+        },
+        get petIngredientCost() {
+          const unit = this.petSim.grade === 'power' ? 100000 : 30000;
+          return (this.petSim.boxWeight * (this.petSim.dosage / 100)) * (unit / 1000);
+        },
+        get petUnitProfit() {
+          const mkt = this.petSim.salePrice * (this.petSim.mktRate / 100);
+          return Math.round(this.petSim.salePrice - this.petSim.oemCost - this.petIngredientCost - this.petSim.logisticsCost - mkt);
+        },
+        get petMargin() { return this.petSim.salePrice > 0 ? (this.petUnitProfit / this.petSim.salePrice) * 100 : 0; },
+        get petBoxesPer100kg() {
+          const g = this.petSim.boxWeight * (this.petSim.dosage / 100);
+          return g > 0 ? Math.floor(100000 / g) : 0;
+        },
+        get feedCostPerTon() { return Math.round(this.feedSim.kgPerTon * (this.feedSim.grade === 'power' ? 100000 : 30000)); },
+        get feedMonthlyKg() { return Math.round(this.feedSim.monthlyTons * this.feedSim.kgPerTon * 10) / 10; },
+        get feedTonsPer100kg() { return this.feedSim.kgPerTon > 0 ? Math.floor(100 / this.feedSim.kgPerTon) : 0; },
+
+        openQuoteModal() { this.quoteModal = true; this.$nextTick(() => lucide.createIcons()); },
+        openQuoteWith(code) { this.quote.code = code; this.openQuoteModal(); },
+        quickQuote(code) { this.openQuoteWith(code); },
+        currentQuoteSummary() { const f = this.allCatalog.find(i => i.code === this.quote.code); return f ? f.summary : ''; },
+        get quoteUnitPrice() { return this.quote.grade === 'power' ? 100000 : 30000; },
+        get quoteSupply() { return this.quote.kg * this.quoteUnitPrice; },
+        get quoteVat() { return Math.round(this.quoteSupply * 0.1); },
+        get quoteTotal() { return this.quoteSupply + this.quoteVat; },
+        fmt(n) { return Number(n || 0).toLocaleString('ko-KR', { maximumFractionDigits: 1 }); },
+        printQuote() { window.print(); },
+        buildQuoteText() {
+          const suf = this.quote.grade === 'power' ? '-P (100,000원/kg)' : '-G (30,000원/kg)';
+          return `[KBIOS Nutri A 원료 공급 견적서]\n발행일: ${this.todayStr} (유효기간 30일)\n수신처: ${this.client.company || '(미입력)'} / ${this.client.manager || ''}\n연락처: ${this.client.phone || ''}\n\n■ 품목: ${this.quote.code}${suf}\n■ 수량: ${this.fmt(this.quote.kg)}kg\n■ 공급가액: ${this.fmt(this.quoteSupply)}원\n■ VAT(10%): ${this.fmt(this.quoteVat)}원\n■ 견적 합계: ${this.fmt(this.quoteTotal)}원\n  - 선입금 50%: ${this.fmt(this.quoteTotal/2)}원 / 출고 시 50%: ${this.fmt(this.quoteTotal/2)}원\n\n■ 입금 계좌: NH농협은행 301-0388-6300-21 (주식회사 케이바이오스)\n주식회사 케이바이오스 | 서울특별시 서초구 매헌로 24, 505호 | Tel. 031-699-3510 / 010-7196-1342`;
+        },
+        copyQuoteText() { navigator.clipboard.writeText(this.buildQuoteText()).then(() => alert('견적서 내용(계좌 정보 포함)이 복사되었습니다.')); },
+        sendQuoteEmail() {
+          window.location.href = `mailto:ideatool@naver.com?subject=${encodeURIComponent('[KBIOS Nutri A] 견적 문의 (' + this.quote.code + ')')}&body=${encodeURIComponent(this.buildQuoteText())}`;
+        },
+        init() { lucide.createIcons(); }
+      };
+    }
+  </script>
+</body>
+</html>
